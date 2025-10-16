@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: #111;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .mode-select {
+      margin-bottom: 15px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 127px);
+      grid-template-rows: repeat(3, 127px);
+      gap: 5px;
+    }
+
+    .cell {
+      background-color: lightskyblue;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .cell:hover {
+      background-color: #1E90FF;
+    }
+
+    .status {
+      margin-top: 15px;
+      font-size: 77px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      background-color: lightskyblue;
+      color: #000;
+    }
+
+    button:hover {
+      background-color:  #1E90FF;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic-Tac-Toe</h1>
+  
+  <div class="mode-select">
+    <label><input type="radio" name="mode" value="human" checked> Two Players</label>
+    <label><input type="radio" name="mode" value="computer"> Play vs Computer</label>
+  </div>
+
+  <div class="board" id="board">
+  </div>
+  <div class="status" id="status">Player X's turn</div>
+  <button id="reset">Restart Game</button>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const resetBtn = document.getElementById('reset');
+    const modeInputs = document.querySelectorAll('input[name="mode"]');
+
+    let board = Array(9).fill('');
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let mode = 'human';
+
+    const winningConditions = [
+      [0,1,2], [3,4,5], [6,7,8], // rows
+      [0,3,6], [1,4,7], [2,5,8], // columns
+      [0,4,8], [2,4,6]           // diagonals
+    ];
+
+    function createBoard() {
+      boardEl.innerHTML = '';
+      board.forEach((cell, index) => {
+        const cellEl = document.createElement('div');
+        cellEl.classList.add('cell');
+        cellEl.dataset.index = index;
+        cellEl.textContent = cell;
+        boardEl.appendChild(cellEl);
+      });
+    }
+
+    function checkWinner() {
+      for (let condition of winningConditions) {
+        const [a, b, c] = condition;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          gameActive = false;
+          statusEl.textContent = `Player ${board[a]} wins!`;
+          return true;
+        }
+      }
+      if (!board.includes('')) {
+        gameActive = false;
+        statusEl.textContent = `It's a draw!`;
+        return true;
+      }
+      return false;
+    }
+
+    function makeMove(index) {
+      if (!gameActive || board[index]) return;
+
+      board[index] = currentPlayer;
+      createBoard();
+
+      if (!checkWinner()) {
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusEl.textContent = `Player ${currentPlayer}'s turn`;
+
+        if (mode === 'computer' && currentPlayer === 'O') {
+          setTimeout(computerMove, 300);
+        }
+      }
+    }
+
+    function computerMove() {
+      const emptyIndices = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+      const move = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      makeMove(move);
+    }
+
+    boardEl.addEventListener('click', (e) => {
+      const cell = e.target.closest('.cell');
+      if (!cell) return;
+      const index = parseInt(cell.dataset.index);
+      makeMove(index);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      board = Array(9).fill('');
+      currentPlayer = 'X';
+      gameActive = true;
+      statusEl.textContent = `Player ${currentPlayer}'s turn`;
+      createBoard();
+    });
+
+    modeInputs.forEach(input => {
+      input.addEventListener('change', () => {
+        mode = document.querySelector('input[name="mode"]:checked').value;
+        resetBtn.click();
+      });
+    });
+
+    createBoard();
+  </script>
+</body>
+</html>
